@@ -1,0 +1,79 @@
+import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import "bootstrap/dist/css/bootstrap.min.css";
+
+function App() {
+  const [products, setProducts] = useState([
+    { id: 1, name: "Laptop", price: 50000 },
+    { id: 2, name: "Phone", price: 25000 },
+    { id: 3, name: "Headphones", price: 3000 },
+    { id: 4, name: "Keyboard", price: 1500 }
+  ]);
+
+  const [search, setSearch] = useState("");
+
+  const searchRef = useRef(null);
+
+  useEffect(() => {
+    document.title = `Search: ${search}`;
+  }, [search]);
+
+  const filteredProducts = useMemo(() => {
+    return products.filter((product) =>
+      product.name.toLowerCase().includes(search.toLowerCase())
+    );
+  }, [products, search]);
+
+  const totalPrice = useMemo(() => {
+    return filteredProducts.reduce((sum, item) => sum + item.price, 0);
+  }, [filteredProducts]);
+
+  const removeProduct = useCallback((id) => {
+    setProducts((prev) => prev.filter((product) => product.id !== id));
+  }, []);
+
+  return (
+    <div className="container mt-4">
+      <h1 className="text-center">Product Search & Price Calculator</h1>
+
+      <input
+        ref={searchRef}
+        type="text"
+        className="form-control my-3"
+        placeholder="Search Product"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+
+      <button
+        className="btn btn-primary mb-3"
+        onClick={() => searchRef.current.focus()}
+      >
+        Focus Search
+      </button>
+
+      <h4>Total Price: ₹{totalPrice}</h4>
+
+      <div className="row">
+        {filteredProducts.map((product) => (
+          <div className="col-md-4 mb-3" key={product.id}>
+            <div className="card shadow">
+              <div className="card-body">
+                <h5>{product.name}</h5>
+                <p>Price: ₹{product.price}</p>
+
+                <button
+                  className="btn btn-danger"
+                  onClick={() => removeProduct(product.id)}
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default App;
